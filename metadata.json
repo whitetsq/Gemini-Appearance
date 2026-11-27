@@ -1,0 +1,8 @@
+{
+  "name": "Gemini Appearance Studio",
+  "description": "Obsidian-style typography, layout, and KaTeX math reading workbench for Gemini Web Notebook with one-click offline Chrome extension export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
