@@ -4,6 +4,10 @@
 
 纯前端本地运行，零后端服务器、零账号注册、零 AI 冗余功能，专注解决长对话与密集数学公式（KaTeX）的阅读体验问题。
 
+## 效果对比（原生 vs 优化后）
+
+![AI Chat Appearance Before and After Comparison](./docs/comparison-before-after.svg)
+
 ## 核心能力
 
 - **三站统一支持**：按站点自由开关 `https://gemini.google.com/*`、`https://chatgpt.com/*` 与 `https://notebooklm.google.com/*`。

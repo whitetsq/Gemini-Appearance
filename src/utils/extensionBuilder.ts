@@ -125,19 +125,72 @@ bard-sidenav, side-navigation-v2, .sidenav-with-history-container {
   width: \${cfg.sidebarWidth}px !important; min-width: \${cfg.sidebarWidth}px !important; max-width: \${cfg.sidebarWidth}px !important;
 }\`;
 
+    const isLightTheme =
+      cfg.themePreset === 'native-light' ||
+      cfg.themePreset === 'paper' ||
+      cfg.themePreset === 'crisp' ||
+      (cfg.themePreset === 'custom' && parseInt(String(cfg.bgColor || '#181A1F').slice(1, 3), 16) > 128);
+
     const themeCss = isCustomTheme
       ? \`
-body, chat-app, bard-sidenav-container, main, .conversation-container, .response-container, notebook-app {
+:root {
+  color-scheme: \${isLightTheme ? 'light' : 'dark'} !important;
+  --gem-sys-color--surface: \${cfg.bgColor} !important;
+  --gem-sys-color--surface-dim: \${cfg.surfaceColor} !important;
+  --gem-sys-color--surface-container: \${cfg.surfaceColor} !important;
+  --gem-sys-color--surface-container-low: \${cfg.surfaceColor} !important;
+  --gem-sys-color--surface-container-high: \${cfg.surfaceColor} !important;
+  --gem-sys-color--surface-container-highest: \${cfg.borderColor} !important;
+  --gem-sys-color--on-surface: \${cfg.textColor} !important;
+  --gem-sys-color--on-surface-variant: \${cfg.mutedTextColor} !important;
+  --gem-sys-color--outline: \${cfg.borderColor} !important;
+  --gem-sys-color--outline-variant: \${cfg.borderColor} !important;
+  --bard-color-surface: \${cfg.bgColor} !important;
+  --bard-color-surface-container: \${cfg.surfaceColor} !important;
+  --bard-color-on-surface: \${cfg.textColor} !important;
+  --bard-color-on-surface-variant: \${cfg.mutedTextColor} !important;
+  --main-surface-primary: \${cfg.bgColor} !important;
+  --main-surface-secondary: \${cfg.surfaceColor} !important;
+  --sidebar-surface-primary: \${cfg.surfaceColor} !important;
+  --text-primary: \${cfg.textColor} !important;
+  --text-secondary: \${cfg.mutedTextColor} !important;
+}
+body, chat-app, bard-sidenav-container, bard-sidenav-content, main, .conversation-container, .response-container, notebook-app {
   background-color: \${cfg.bgColor} !important;
   color: \${cfg.textColor} !important;
 }
-bard-sidenav, side-navigation-content, nav[aria-label], pre, code, .code-block, table thead {
+bard-sidenav, side-navigation-content, .sidenav-with-history-container, nav[aria-label], pre, code, .code-block, table thead, .markdown table thead, .prose table thead {
   background-color: \${cfg.surfaceColor} !important;
   border-color: \${cfg.borderColor} !important;
-}
-model-response, .markdown, .prose, .model-response-text, .message-text-content {
   color: \${cfg.textColor} !important;
+}
+bard-sidenav, bard-sidenav a, bard-sidenav button, bard-sidenav span, bard-sidenav mat-icon,
+side-navigation-content, side-navigation-content a, side-navigation-content button, side-navigation-content span, side-navigation-content mat-icon,
+nav[aria-label] a, nav[aria-label] span {
+  color: \${cfg.textColor} !important;
+}
+bard-sidenav .selected, bard-sidenav [aria-current="page"], side-navigation-content .selected {
+  background-color: \${cfg.borderColor} !important;
+  color: \${cfg.textColor} !important;
+}
+model-response, .markdown, .markdown p, .markdown li, .markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown strong, .markdown td, .markdown th,
+.prose, .prose p, .prose li, .prose td, .prose th, .model-response-text, .message-text-content, .katex {
+  color: \${cfg.textColor} !important;
+}
+model-response, .markdown, .prose, .message-text-content {
   filter: contrast(\${Number(cfg.contrastBoost || 1).toFixed(2)});
+}
+input-container, .input-area-container, .bottom-container, .input-gradient, [class*="input-area"]::before, [class*="bottom-gradient"] {
+  background: \${cfg.bgColor} !important;
+  background-image: none !important;
+}
+.input-area, .text-input-field, rich-textarea, .ql-editor, #prompt-textarea {
+  background-color: \${cfg.surfaceColor} !important;
+  color: \${cfg.textColor} !important;
+  border-color: \${cfg.borderColor} !important;
+}
+.input-area button, .input-area mat-icon, .text-input-field button, .text-input-field mat-icon {
+  color: \${cfg.textColor} !important;
 }\`
       : \`
 model-response, .markdown, .prose, .message-text-content {

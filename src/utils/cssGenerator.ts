@@ -77,12 +77,42 @@ export function generateUnifiedCss(
 }`
     : `/* 允许短行内公式按默认流折行 */`;
 
+  const isLightTheme =
+    config.themePreset === 'native-light' ||
+    config.themePreset === 'paper' ||
+    config.themePreset === 'crisp' ||
+    (config.themePreset === 'custom' && parseInt(config.bgColor.slice(1, 3), 16) > 128);
+
   const themeCss = isCustomTheme
     ? `
-/* 6. 主题（参考 ViewTuner）：背景色、文字颜色与对比度 */
+/* 6. 主题（参考 ViewTuner）：跨明暗主题完整覆写，避免暗底切浅白时出现白字白底或底部黑雾 */
+:root {
+  color-scheme: ${isLightTheme ? 'light' : 'dark'} !important;
+  --gem-sys-color--surface: var(--ga-bg) !important;
+  --gem-sys-color--surface-dim: var(--ga-surface) !important;
+  --gem-sys-color--surface-container: var(--ga-surface) !important;
+  --gem-sys-color--surface-container-low: var(--ga-surface) !important;
+  --gem-sys-color--surface-container-high: var(--ga-surface) !important;
+  --gem-sys-color--surface-container-highest: var(--ga-border) !important;
+  --gem-sys-color--on-surface: var(--ga-text) !important;
+  --gem-sys-color--on-surface-variant: var(--ga-muted) !important;
+  --gem-sys-color--outline: var(--ga-border) !important;
+  --gem-sys-color--outline-variant: var(--ga-border) !important;
+  --bard-color-surface: var(--ga-bg) !important;
+  --bard-color-surface-container: var(--ga-surface) !important;
+  --bard-color-on-surface: var(--ga-text) !important;
+  --bard-color-on-surface-variant: var(--ga-muted) !important;
+  --main-surface-primary: var(--ga-bg) !important;
+  --main-surface-secondary: var(--ga-surface) !important;
+  --sidebar-surface-primary: var(--ga-surface) !important;
+  --text-primary: var(--ga-text) !important;
+  --text-secondary: var(--ga-muted) !important;
+}
+
 body,
 chat-app,
 bard-sidenav-container,
+bard-sidenav-content,
 main,
 .conversation-container,
 .response-container,
@@ -93,25 +123,102 @@ notebook-app {
 
 bard-sidenav,
 side-navigation-content,
+.sidenav-with-history-container,
 nav[aria-label],
 pre,
 code,
 .code-block,
-table thead {
+table thead,
+.markdown table thead,
+.prose table thead {
   background-color: var(--ga-surface) !important;
   border-color: var(--ga-border) !important;
+  color: var(--ga-text) !important;
+}
+
+/* 左侧边栏文字、图标与选中态对比度修复 */
+bard-sidenav,
+bard-sidenav a,
+bard-sidenav button,
+bard-sidenav span,
+bard-sidenav mat-icon,
+side-navigation-content,
+side-navigation-content a,
+side-navigation-content button,
+side-navigation-content span,
+side-navigation-content mat-icon,
+nav[aria-label] a,
+nav[aria-label] span {
+  color: var(--ga-text) !important;
+}
+
+bard-sidenav .selected,
+bard-sidenav [aria-current="page"],
+side-navigation-content .selected {
+  background-color: var(--ga-border) !important;
+  color: var(--ga-text) !important;
+}
+
+/* 正文、标题、表格单元格与公式文字对比度修复 */
+model-response,
+.markdown,
+.markdown p,
+.markdown li,
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown strong,
+.markdown td,
+.markdown th,
+.prose,
+.prose p,
+.prose li,
+.prose td,
+.prose th,
+.model-response-text,
+.message-text-content,
+.katex {
+  color: var(--ga-text) !important;
 }
 
 model-response,
 .markdown,
 .prose,
-.model-response-text,
 .message-text-content {
-  color: var(--ga-text) !important;
   filter: contrast(${config.contrastBoost.toFixed(2)});
+}
+
+/* 修复底部输入框容器与暗色渐变遮罩（消除浅色主题下的底部黑雾） */
+input-container,
+.input-area-container,
+.bottom-container,
+chat-window-content::after,
+.input-gradient,
+[class*="input-area"]::before,
+[class*="bottom-gradient"] {
+  background: var(--ga-bg) !important;
+  background-image: none !important;
+}
+
+.input-area,
+.text-input-field,
+rich-textarea,
+.ql-editor,
+#prompt-textarea {
+  background-color: var(--ga-surface) !important;
+  color: var(--ga-text) !important;
+  border-color: var(--ga-border) !important;
+}
+
+.input-area button,
+.input-area mat-icon,
+.text-input-field button,
+.text-input-field mat-icon {
+  color: var(--ga-text) !important;
 }`
     : `
-/* 6. 主题：保留站点原生明暗色彩，仅应用对比度微调 */
+/* 6. 主题：跟随网页原生配色，仅应用对比度微调 */
 model-response,
 .markdown,
 .prose,
