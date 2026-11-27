@@ -96,7 +96,8 @@ function generateContentJs(defaultConfig: AppearanceConfig): string {
           : '9px 13px';
 
     const preventBreakCss = cfg.preventInlineMathBreak
-      ? \`.katex:not(.katex-display .katex):not([data-ga-promoted="true"]) { white-space: nowrap !important; display: inline-block !important; padding: 0 0.14em !important; }\`
+      ? \`.math-inline:not([data-ga-promoted="true"]), .katex:not(.katex-display .katex):not([data-ga-promoted="true"]), .katex:not(.katex-display .katex):not([data-ga-promoted="true"]) .katex-html { white-space: nowrap !important; display: inline-block !important; }
+.math-inline:not([data-ga-promoted="true"]), .katex:not(.katex-display .katex):not([data-ga-promoted="true"]) { padding: 0 0.14em !important; }\`
       : '';
 
     const mathOverflowCss =
@@ -162,12 +163,18 @@ model-response, .markdown, .prose, .message-text-content {
   --ga-surface: \${cfg.surfaceColor};
   --ga-border: \${cfg.borderColor};
 }
-model-response, user-query, .markdown, .prose, .model-response-text, .response-content, .message-text-content {
+.markdown p, .markdown li, .markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown blockquote, .markdown td, .markdown th,
+.prose p, .prose li, .prose h1, .prose h2, .prose h3, .prose h4, .prose blockquote, .prose td, .prose th,
+.model-response-text p, .model-response-text li, .message-text-content p, .message-text-content li {
   font-family: var(--ga-font-family) !important;
   font-size: var(--ga-font-size) !important;
   font-weight: var(--ga-font-weight) !important;
   letter-spacing: var(--ga-letter-spacing) !important;
   line-height: var(--ga-line-height) !important;
+}
+mat-icon, .mat-icon, .google-symbols, .material-icons, .material-symbols-outlined, .material-symbols-rounded, [fonticon] {
+  letter-spacing: normal !important;
+  font-feature-settings: "liga" 1 !important;
 }
 .markdown p, .prose p, .model-response-text p, .markdown li, .prose li {
   margin-top: 0 !important;
@@ -197,6 +204,7 @@ model-response, user-query, .markdown, .prose, .model-response-text, .response-c
   margin-bottom: var(--ga-math-block-gap) !important;
 }
 \${mathOverflowCss}
+.math-inline[data-ga-promoted="true"],
 .katex[data-ga-promoted="true"] {
   display: block !important;
   width: fit-content !important;
@@ -238,10 +246,10 @@ model-response, user-query, .markdown, .prose, .model-response-text, .response-c
       clearTimeout(mutationTimer);
       mutationTimer = null;
     }
-    document.querySelectorAll('.katex[data-ga-promoted]').forEach((el) => {
+    document.querySelectorAll('[data-ga-promoted]').forEach((el) => {
       el.removeAttribute('data-ga-promoted');
     });
-    document.querySelectorAll('.katex[data-ga-base-width]').forEach((el) => {
+    document.querySelectorAll('[data-ga-base-width]').forEach((el) => {
       delete el.dataset.gaBaseWidth;
     });
     document.querySelectorAll('.katex-display').forEach((displayEl) => {
@@ -263,33 +271,38 @@ model-response, user-query, .markdown, .prose, .model-response-text, .response-c
     const scaleFactor = Number(currentConfig.mathFontSize || 1);
 
     document.querySelectorAll('.katex').forEach((node) => {
+      const target = node.closest('.math-inline') || node;
       if (node.closest('.katex-display, .math-block, math-block, pre, code, td, th, h1, h2, h3')) {
-        node.removeAttribute('data-ga-promoted');
+        target.removeAttribute('data-ga-promoted');
         return;
       }
       if (!currentConfig.promoteComplexInlineMath) {
-        node.removeAttribute('data-ga-promoted');
+        target.removeAttribute('data-ga-promoted');
         return;
       }
       const annotation = node.querySelector('annotation[encoding="application/x-tex"]');
-      const tex = annotation ? annotation.textContent || '' : '';
-      const innerHtml = node.querySelector('.katex-html');
-      let baseW = Number(node.dataset.gaBaseWidth || 0);
+      const dataMathHost = node.closest('[data-math]');
+      const tex =
+        (annotation && annotation.textContent) ||
+        (dataMathHost && dataMathHost.getAttribute('data-math')) ||
+        '';
+      const innerHtml = node.querySelector('.katex-html') || node;
+      let baseW = Number(target.dataset.gaBaseWidth || 0);
       if (!baseW && innerHtml) {
         const measured = innerHtml.getBoundingClientRect().width;
         if (measured > 0) {
           baseW = measured / scaleFactor;
-          node.dataset.gaBaseWidth = baseW.toFixed(1);
+          target.dataset.gaBaseWidth = baseW.toFixed(1);
         }
       }
       const effectiveW = baseW * scaleFactor;
       const isComplex =
         effectiveW >= (currentConfig.promoteThresholdPx || 165) ||
-        (COMPLEX_TEX_PATTERN.test(tex) && tex.length >= 20);
+        (COMPLEX_TEX_PATTERN.test(tex) && tex.length >= 16);
       if (isComplex) {
-        node.setAttribute('data-ga-promoted', 'true');
+        target.setAttribute('data-ga-promoted', 'true');
       } else {
-        node.removeAttribute('data-ga-promoted');
+        target.removeAttribute('data-ga-promoted');
       }
     });
 

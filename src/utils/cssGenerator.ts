@@ -64,10 +64,15 @@ export function generateUnifiedCss(
 }`;
 
   const preventBreakCss = config.preventInlineMathBreak
-    ? `/* 禁止短行内公式（如 dx = f(x,t)dt + g(t)dw）在行尾硬拆成两半 */
-.katex:not(.katex-display .katex):not([data-ga-promoted="true"]) {
+    ? `/* 禁止短行内公式（含 Gemini .math-inline 包裹层）在行尾硬拆成两半 */
+.math-inline:not([data-ga-promoted="true"]),
+.katex:not(.katex-display .katex):not([data-ga-promoted="true"]),
+.katex:not(.katex-display .katex):not([data-ga-promoted="true"]) .katex-html {
   white-space: nowrap !important;
   display: inline-block !important;
+}
+.math-inline:not([data-ga-promoted="true"]),
+.katex:not(.katex-display .katex):not([data-ga-promoted="true"]) {
   padding: 0 0.14em !important;
 }`
     : `/* 允许短行内公式按默认流折行 */`;
@@ -146,20 +151,46 @@ model-response,
   --ga-border: ${config.borderColor};
 }
 
-/* 1. 字体 & 2. 排版：统一覆盖 Gemini / ChatGPT / NotebookLM 正文与列表 */
-model-response,
-user-query,
-.markdown,
-.prose,
-.model-response-text,
-.response-content,
-.message-text-content,
-[data-message-author-role] .markdown {
+/* 1. 字体 & 2. 排版：仅精准作用于正文文字标签，绝不污染 mat-icon / google-symbols 图标字体 */
+.markdown p,
+.markdown li,
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown blockquote,
+.markdown td,
+.markdown th,
+.prose p,
+.prose li,
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose blockquote,
+.prose td,
+.prose th,
+.model-response-text p,
+.model-response-text li,
+.message-text-content p,
+.message-text-content li {
   font-family: var(--ga-font-family) !important;
   font-size: var(--ga-font-size) !important;
   font-weight: var(--ga-font-weight) !important;
   letter-spacing: var(--ga-letter-spacing) !important;
   line-height: var(--ga-line-height) !important;
+}
+
+/* 保护 Google Symbols / Material Icons 连字图标不被字间距或字体覆写破坏 */
+mat-icon,
+.mat-icon,
+.google-symbols,
+.material-icons,
+.material-symbols-outlined,
+.material-symbols-rounded,
+[fonticon] {
+  letter-spacing: normal !important;
+  font-feature-settings: "liga" 1 !important;
 }
 
 .markdown p,
@@ -235,7 +266,8 @@ ${preventBreakCss}
 
 ${mathOverflowCss}
 
-/* 复杂行内公式自动独立成块（由扩展 content.js 启发式标记，不破坏复制） */
+/* 复杂行内公式自动独立成块（兼容 Gemini .math-inline 与 ChatGPT .katex） */
+.math-inline[data-ga-promoted="true"],
 .katex[data-ga-promoted="true"] {
   display: block !important;
   width: fit-content !important;
